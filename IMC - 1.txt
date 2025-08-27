@@ -1,0 +1,61 @@
+Select 
+
+DpvHstCheckSummary.FKStoreID as Cod_Loja,
+
+SUBSTRING(gblStore.name, 1, 3) as Descricao,
+
+Revenue.RevenueId as Revenue_ID,
+Revenue.name as CentroDeCusto,
+dbo.DpvHstCheckSummary.dateofbusiness as datavenda,
+gblStore.name as Nome_Loja,
+
+CAST(DAY(dbo.DpvHstCheckSummary.dateofbusiness) AS VARCHAR) as Dia,
+CAST(MONTH(dbo.DpvHstCheckSummary.dateofbusiness) AS VARCHAR) as Mes,
+CAST(YEAR(dbo.DpvHstCheckSummary.dateofbusiness) AS VARCHAR) AS ANO,
+
+
+dpvHstGndItem.hour as hora,
+dpvHstGndItem.minute as minuto,
+
+IIF (DpvHstCheckSummary.CheckID >0,DpvHstCheckSummary.CheckID, 0)  as SUMMARY,
+Item.ItemId as Id_Item,
+item.LongName as Nome_Item,
+
+
+dpvHstGndItem.DateTimeStamp as data_registro
+
+from DpvHstCheckSummary
+
+inner join dbo.gblStore
+on DpvHstCheckSummary.FKStoreID = dbo.gblStore.StoreId
+
+inner join dbo.Revenue
+on DpvHstCheckSummary.FKRevenueID = Revenue.RevenueID
+
+inner join dbo.dpvHstGndItem
+on DpvHstCheckSummary.CheckID = dpvHstGndItem.CheckNumber
+and DpvHstCheckSummary.FKStoreID = dpvHstGndItem.FKStoreId
+and	DpvHstCheckSummary.DateOfBusiness = dpvHstGndItem.DateOfBusiness
+and DpvHstCheckSummary.DateTimeStamp = dpvHstGndItem.DateTimeStamp
+
+inner join dbo.dpvHstGndLine
+on DpvHstCheckSummary.CheckID = dpvHstGndLine.CheckNumber
+and DpvHstCheckSummary.FKStoreID = dpvHstGndLine.FKStoreId
+and	DpvHstCheckSummary.DateOfBusiness = dpvHstGndLine.DateOfBusiness
+and DpvHstCheckSummary.DateTimeStamp = dpvHstGndLine.DateTimeStamp
+
+inner join dbo.Item
+on dpvHstGndItem.FKItemId = item.ItemId
+and dpvHstGndLine.FKItemId = item.ItemId
+
+where DpvHstCheckSummary.DateOfBusiness = '2021-01-12'
+		
+		and dpvHstGndItem.Type <> 15
+		and dpvHstGndLine.Type <> 15
+
+
+	
+		
+order by DpvHstCheckSummary.fkstoreID asc,
+		 DpvHstCheckSummary.checkid asc
+		

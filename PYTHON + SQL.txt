@@ -1,0 +1,38 @@
+import pyodbc
+pyodbc.drivers()
+
+server = 'XXXXXX1.database.windows.net'
+database = 'XXXXXXX' 
+username = 'XXXX'
+password = 'XXXXXXX' 
+
+cnxn = pyodbc.connect('DRIVER={ODBC Driver 17 for SQL Server};SERVER='+server+';DATABASE='+database+';UID='+username+';PWD='+ password)
+cursor = cnxn.cursor()
+
+query = ''' SELECT
+  DISTINCT 
+	[DateOfBusiness]
+	,dbo.Item.LongName
+      ,[dbo].[dpvHstGndItem].[FKStoreId]     
+      ,[EntryId]
+      ,[Type] 
+      ,[FKItemId]    
+
+
+  FROM [dbo].[dpvHstGndItem]
+
+		inner join dbo.Item
+		on dpvHstGndItem.FKItemId = dbo.Item.ItemId
+
+
+ Where				DateOfBusiness between '2021-01-01'  and '2021-10-03'
+				    
+					and type <> 15 
+
+''';
+data = pd.read_sql(query, cnxn)
+
+
+
+
+data.head()

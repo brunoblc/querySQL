@@ -1,0 +1,133 @@
+SELECT	
+
+		
+		venda.DateOfBusiness as Dia_da_Venda, 
+		venda.FKStoreID as Numero_da_Loja,
+	    nomedaloja.Name as NOME_DA_LOJA,
+		venda.CheckNumber as Numero_da_Conta,
+		venda.EntryId as Entrada,
+		dados.Price as valor_do_Item_Cadastrado,
+		fechamento.Comps as Cortesia,
+		fechamento.Promos as Valor_Promocao_Total,
+		fechamento.Comps + fechamento.Promos as Desconto_total_aplicado,
+		dados.DiscPric as Valor_do_item_Ajustado,
+	    fechamento.payment as Pagamento_Total_da_Conta,	
+		InfGerais.numberofchecks as Total_de_Contas,
+		InfGerais.GrossSales as Vendas_totais_Brutas,
+
+
+		case
+									
+
+					When promocao.Kind = 1 and fechamento.Promos > 0 then 'BOGO'
+					When promocao.Kind = 1 and fechamento.Promos = 0 then 'Somente_Cortesia'
+
+
+					When promocao.Kind = 6 and fechamento.Promos > 0 then 'QuickCombo'
+					When promocao.Kind = 6 and fechamento.Promos = 0 then 'Somente_Cortesia'
+
+					When promocao.Kind = 8 and fechamento.Promos > 0 then 'GroupCombo'
+					When promocao.Kind = 8 and fechamento.Promos = 0 then 'Somente_Cortesia'
+
+					When promocao.Kind = 4 and fechamento.Promos > 0 then 'NewPrice'
+					When promocao.Kind = 4 and fechamento.Promos = 0 then 'Somente_Cortesia'
+
+					When promocao.Kind = 5 and fechamento.Promos > 0 then 'CheckReduction'
+					When promocao.Kind = 5 and fechamento.Promos = 0 then 'Somente_Cortesia'
+					
+					
+
+			end Nome_da_Promo,
+
+		
+
+		Comp.CompId as ID,
+
+		
+		
+		Case 
+					when fechamento.Promos > 0 and fechamento.Comps = 0  THEN promocao.Name
+
+					when fechamento.Promos = 0 and  fechamento.Comps = 0 then 'NULL'
+						
+					when fechamento.Promos > 0 and fechamento.Comps > 0 Then promocao.name					
+					
+	   END Nome_Promocao,
+
+		Case	
+
+					when fechamento.Comps > 0 and fechamento.Promos = 0 then Comp.Name
+					
+					when fechamento.Comps = 0 and fechamento.Promos = 0 then 'NULL'
+
+					when fechamento.Comps > 0 and fechamento.Promos > 0 then Comp.Name
+
+
+		end Nome_Cortesia,
+
+
+		
+		Itens.ItemId AS ID_do_ITEM,
+		Itens.ChitName AS COMPLEMENTO_ITEM,
+		Itens.LongName AS NOME_ITEM,
+		"Agregadores" =
+						CASE 
+					When Itens.ChitName like 'RP%' 
+						then 'Rappi'
+					When Itens.ChitName like '%RP' 
+						then 'Rappi'
+					When Itens.ChitName like 'IF%'
+						then 'Ifood'
+					When Itens.ChitName like '%IF'
+						then 'Ifood'
+					When Itens.ChitName like 'UB%'
+						then 'UberEats'
+					When Itens.ChitName like '%DV'
+						then 'Delivery'
+					When Itens.ChitName like '%DELIVERY'
+						then 'Delivery'
+					When Itens.ChitName like 'DV%'
+						then 'Delivery'	
+					Else 'Loja ou Dart'
+				end 
+		
+From	dbo.dpvHstGndLine as venda
+
+
+		inner join dbo.Item as Itens
+		on venda.FKItemId = Itens.ItemId
+
+		inner join dbo.Promotion as promocao
+		on promocao.PromotionID = venda.TypeId
+
+		inner join dbo.Comp as Comp
+		on comp.CompId = venda.TypeId
+
+		inner join dbo.dpvHstSalesTotals as InfGerais
+		on venda.FKStoreId = InfGerais.FKStoreId
+		and venda.DateOfBusiness = InfGerais.DateOfBusiness
+
+		inner Join dbo.gblStore as nomedaloja
+		on venda.FKStoreId = nomedaloja.StoreId
+
+		inner Join dbo.dpvHstGndItem as dados
+		on venda.FKStoreId = dados.FKStoreId
+		and venda.FKItemId = dados.FKItemId
+		and venda.CheckNumber = dados.CheckNumber
+    	and venda.DateOfBusiness = dados.DateOfBusiness
+		
+		
+		join dbo.DpvHstCheckSummary as fechamento 
+		on venda.checknumber = fechamento.checkid
+		and venda.FKStoreID = fechamento.FKStoreId
+		and venda.DateOfBusiness = fechamento.DateOfBusiness
+		
+		
+		
+Where				venda.DateOfBusiness between '2021-01-01'  and '2021-01-01'
+				    and nomedaloja.Name like 'PH%'
+					and venda.type <> 15 
+					
+
+order by			venda.FKStoreId asc, 
+					venda.CheckNumber asc
